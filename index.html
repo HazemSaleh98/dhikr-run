@@ -101,7 +101,8 @@ box-shadow:0 14px 30px rgba(23,89,74,.3)}
 #play{background:var(--bg)}
 .stage{position:relative;flex:1;min-height:0;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hud{position:absolute;top:0;left:0;right:0;text-align:center;pointer-events:none;padding-top:14px}
+.hud{position:absolute;top:0;left:0;right:0;text-align:center;pointer-events:none;padding:14px 0 18px;
+background:linear-gradient(to bottom,var(--bg) 0%,var(--bg) 74%,rgba(0,0,0,0) 100%)}
 .dhikr{font-family:'Amiri',serif;font-size:36px;font-weight:700;line-height:1.45;letter-spacing:.3px;
 text-shadow:0 3px 20px rgba(255,255,255,.55)}
 @media (prefers-color-scheme:dark){.dhikr{text-shadow:0 3px 26px rgba(70,179,148,.32)}}
@@ -113,8 +114,8 @@ text-shadow:0 3px 20px rgba(255,255,255,.55)}
 .bar i{position:absolute;top:0;bottom:0;right:0;width:0;border-radius:4px;background:linear-gradient(270deg,var(--gold),var(--acc2));transition:width .18s}
 .meta{font-size:10px;color:var(--mut);margin-top:6px;display:flex;gap:6px;align-items:center;justify-content:center}
 .chip{font-size:10px;font-weight:600;color:var(--acc);background:var(--tint);padding:3px 9px;border-radius:8px}
-.combo{position:absolute;top:150px;left:18px;font-size:11px;color:var(--gold);background:rgba(180,138,58,.13);
-border:1px solid rgba(180,138,58,.25);padding:5px 10px;border-radius:11px;font-weight:600;opacity:0;transition:opacity .2s}
+.combo{display:inline-block;margin-top:7px;font-size:10.5px;color:var(--gold);background:rgba(180,138,58,.14);
+border:1px solid rgba(180,138,58,.26);padding:4px 9px;border-radius:9px;font-weight:600;opacity:0;transition:opacity .2s}
 .combo.on{opacity:1}
 .hint{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 16px);height:46px;border-radius:16px;
 background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
@@ -208,9 +209,9 @@ body.dark #muteBtn{color:#d8e6df}
       <div class="cap">الذكر الجاري</div>
       <div class="cnt" id="cntEl"><b id="count">٠</b><small>حسنة</small></div>
       <div class="bar"><i id="prog"></i></div>
-      <div class="meta"><span class="chip" id="stageChip">المرحلة ١</span><span id="progText">٠ / ١٠٠ للمرحلة التالية</span></div>
+      <div class="meta"><span class="chip" id="stageChip">النار</span><span id="progText">الارتفاع ٠ م</span></div>
+      <div class="combo" id="combo">ذنوب اتشالت ٠</div>
     </div>
-    <div class="combo" id="combo">متتالية ٠</div>
     <div class="hint">
       <svg width="15" height="17" viewBox="0 0 15 17" fill="none"><path d="M7.5 1.2a2 2 0 0 1 2 2v4.3h.6a1.8 1.8 0 0 1 1.8 1.8v.6a5.6 5.6 0 0 1-5.6 5.6h-.7A5.6 5.6 0 0 1 0 9.9V8.3a1.9 1.9 0 0 1 3.5-1.1l.4.6V3.2a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
       دوس في أي مكان: <b>ذكر + قفزة</b>
@@ -279,7 +280,7 @@ var selDhikr=store.dhikr|0;if(selDhikr<0||selDhikr>=DHIKRS.length)selDhikr=0;
 
 var G={running:false,paused:false,t:0,left:60,count:0,world:0,jumps:0,peeled:0,over:false,
 shake:0,flash:0,stageName:''};
-var cv,ctx,W=0,H=0,DPR=1,anchorY=0,camY=0,camTarget=0,tSec=0;
+var cv,ctx,W=0,H=0,DPR=1,anchorY=0,hudH=168,camY=0,camTarget=0,tSec=0;
 var char={x:0,y:0,air:false,vy:0,squash:0};
 var plats=[],parts=[],specks=[],curIdx=0,PER=26;
 var jump={on:false,t:0,dur:0.42,x0:0,y0:0,x1:0,y1:0,arc:0};
@@ -327,7 +328,9 @@ function resize(){
  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
  cv.style.width=W+'px';cv.style.height=H+'px';
  ctx.setTransform(DPR,0,0,DPR,0,0);
- anchorY=Math.round(H*0.70);
+ var hudEl=document.querySelector('#play .hud');
+ hudH=hudEl&&hudEl.offsetHeight?hudEl.offsetHeight:168;
+ anchorY=Math.round(Math.max(H*0.70,hudH+120));
 }
 /* ---------- background ---------- */
 function sy(wy){return anchorY-(wy-camY);}
@@ -475,9 +478,13 @@ function drawHero(){
  var air=char.air,key=air?'jump':'f2';
  var im=IMG[dark?key+'D':key]||IMG[key]||IMG[air?'jump':'f0'];
  var x=char.x,y=sy(char.y),sq=char.squash||0;
+ var nx=jump.on?jump.x1:(plats[curIdx+1]?plats[curIdx+1].x:char.x);
+ var face=(nx>=x)?1:-1;
  ctx.save();ctx.translate(x,y);
+ ctx.scale(face,1);
  var tilt=air?Math.max(-0.11,Math.min(0.11,char.vy/2400)):0;
  ctx.rotate(tilt);
+ if(dark)glowBlob(0,-HERO_H*0.52,HERO_H*0.82,pal().acc,0.30);
  if(im&&im.naturalWidth){
   var h=HERO_H*(1-sq*0.09),w=h*im.naturalWidth/im.naturalHeight*(1+sq*0.07);
   ctx.drawImage(im,-w/2,-h,w,h);
@@ -631,12 +638,14 @@ function drawAmbient(){
 function draw(){
  if(!W||!ctx)return;
  drawBg();
+ ctx.save();ctx.beginPath();ctx.rect(0,hudH-6,W,H-hudH+6);ctx.clip();
  var i;
  for(i=0;i<plats.length;i++)drawPlat(plats[i]);
  drawAmbient();
  drawHero();
  drawSpecks();
  drawParts();
+ ctx.restore();
 }
 /* ---------- audio ---------- */
 var AC=null;
@@ -860,7 +869,7 @@ function update(dt){
  if(G.left<=0){G.left=0;endRun();return;}
  camY+=(camTarget-camY)*Math.min(1,6.5*dt);
  var cs=anchorY-(char.y-camY);
- if(cs<H*0.26)camY+=(H*0.26-cs);
+ if(cs<hudH+38)camY+=(hudH+38-cs);
  char.squash=Math.max(0,char.squash-dt*4.2);
  if(jump.on){
   var py=char.y;
