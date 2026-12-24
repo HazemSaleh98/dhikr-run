@@ -317,7 +317,7 @@ var selDhikr=store.dhikr|0;if(selDhikr<0||selDhikr>=DHIKRS.length)selDhikr=0;
 var G={running:false,paused:false,t:0,left:60,count:0,world:0,jumps:0,peeled:0,over:false,
 shake:0,flash:0,stageName:''};
 var cv,ctx,W=0,H=0,DPR=1,anchorY=0,hudH=168,camY=0,camTarget=0,tSec=0;
-var char={x:0,y:0,air:false,vy:0,squash:0};
+var char={x:0,y:0,air:false,vy:0,squash:0,face:1};
 var plats=[],parts=[],specks=[],curIdx=0,PER=26;
 var jump={on:false,t:0,dur:0.42,x0:0,y0:0,x1:0,y1:0,arc:0};
 /* ---------- palette ---------- */
@@ -518,7 +518,7 @@ function drawBg(){
  var P=pal(),w=Math.max(0,Math.min(2,G.world||0)),i=Math.floor(w),f=w-i;
  if(IMGBG.fire&&IMGBG.fire.naturalWidth){
   skyFill(P);
-  drawPlate(i,1-f);
+  drawPlate(i,1);
   if(f>0.001)drawPlate(Math.min(2,i+1),f);
   if(dark){ctx.save();ctx.globalAlpha=0.38;ctx.fillStyle='#07120f';ctx.fillRect(0,0,W,H);ctx.restore();}
   vignette();
@@ -539,9 +539,10 @@ function drawHero(){
  var im=IMG[key]||IMG[air?'jump2':'idle'];
  var x=char.x,y=sy(char.y),sq=char.squash||0;
  var nx=jump.on?jump.x1:(plats[curIdx+1]?plats[curIdx+1].x:char.x);
- var face=(nx>=x)?1:-1;
+ if(Math.abs(nx-x)>5)char.face=(nx>=x)?1:-1;
+ var face=char.face||1;
  ctx.save();ctx.translate(x,y);
- ctx.scale(-face,1);
+ ctx.scale(face,1);
  var tilt=air?Math.max(-0.11,Math.min(0.11,char.vy/2400)):0;
  ctx.rotate(tilt);
  glowBlob(0,-HERO_H*0.52,HERO_H*0.95,pal().warm,dark?0.30:0.20);
