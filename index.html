@@ -706,18 +706,6 @@ function ambient(dt){
  var w=Math.max(0,Math.min(2,G.world||0)),P=pal();
  ambT+=dt;
  var rate=w<0.5?1.6:(w<1.5?0.7:1.1);
- if(motes.length<26&&Math.random()<dt*rate){
-  motes.push({x:Math.random()*W,y:H+8,vx:(Math.random()-0.5)*14,vy:-(16+Math.random()*30),
-   r:0.9+Math.random()*1.9,life:5+Math.random()*5,max:9,kind:w<0.5?'ember':(w<1.5?'mote':'fleck'),
-   ph:Math.random()*6.283});
- }
- for(var i=motes.length-1;i>=0;i--){
-  var m=motes[i];m.life-=dt;
-  if(m.life<=0){motes.splice(i,1);continue;}
-  m.x+=m.vx*dt+Math.sin(ambT*0.9+m.ph)*8*dt;
-  m.y+=m.vy*dt;
-  if(m.y<-20)motes.splice(i,1);
- }
  if(w>1.4&&birds.length<2&&Math.random()<dt*0.25){
   birds.push({x:-20,y:H*0.18+Math.random()*H*0.3,vx:34+Math.random()*26,ph:Math.random()*6.283});
  }
@@ -728,21 +716,6 @@ function ambient(dt){
 }
 function drawAmbient(){
  var P=pal();
- for(var i=0;i<motes.length;i++){
-  var m=motes[i],a=Math.min(1,m.life/2)*0.85;
-  ctx.save();ctx.globalAlpha=a;
-  if(m.kind==='ember'){
-   ctx.fillStyle=P.glow;
-   var g=ctx.createRadialGradient(m.x,m.y,0,m.x,m.y,m.r*3.4);
-   g.addColorStop(0,P.warm);g.addColorStop(1,'rgba(0,0,0,0)');
-   ctx.fillStyle=g;ctx.beginPath();ctx.arc(m.x,m.y,m.r*3.4,0,6.284);ctx.fill();
-  }else if(m.kind==='mote'){
-   ctx.fillStyle=P.rim;ctx.beginPath();ctx.arc(m.x,m.y,m.r*0.9,0,6.284);ctx.fill();
-  }else{
-   ctx.fillStyle=P.warm;ctx.beginPath();ctx.arc(m.x,m.y,m.r*0.8,0,6.284);ctx.fill();
-  }
-  ctx.restore();
- }
  for(var b=0;b<birds.length;b++){
   var bd=birds[b],fl=Math.sin(ambT*5+bd.ph)*3;
   ctx.save();ctx.globalAlpha=0.5;ctx.strokeStyle=P.ink;ctx.lineWidth=1.4;ctx.lineCap='round';
