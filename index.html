@@ -213,11 +213,23 @@ display:none;align-items:center;justify-content:center;z-index:20}
 .res .row3{margin-top:6px}
 .res .rk{margin-top:0}
 .res .daily{margin-top:8px}
-.res .acts{margin-top:14px;position:sticky;bottom:0}
+.res .acts{margin-top:14px}
 .res .daily{display:none}
 @media (max-height:780px){.res .rnext{display:none}}
 .res{padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}
 .res .rbig{margin-top:0}
+@media (max-height:780px){
+ .res .rhero{height:56px}
+ .res .rbig{font-size:26px}
+ .res .score{padding:11px 10px 9px;margin-top:8px}
+ .res .score .n{font-size:46px}
+ .res .score .l{margin-top:5px}
+ .res .badge{margin-top:8px;font-size:10.5px}
+ .res .row3{margin-top:8px}
+ .res .row3 .c{padding:9px 6px}
+ .res .acts{margin-top:10px}
+ .res .acts .cta{height:44px}
+}
 
 /* ---- play HUD: dhikr + counter only ---- */
 #play[data-tone="dark"]{--hudInk:#fdf3e2;--hudSh:0 2px 12px rgba(0,0,0,.85),0 1px 3px rgba(0,0,0,.9);--hudScr:rgba(0,0,0,.55);--hudScrOp:.52}
@@ -1183,7 +1195,7 @@ function endRun(won){
  if(de){var fs=30;de.style.fontSize=fs+'px';
   while(fs>15&&de.scrollWidth>de.clientWidth+1){fs-=1;de.style.fontSize=fs+'px';}}
  $('resWorld').textContent='وصلت لـ '+BGS[rbg].t;
- if($('resKicker'))$('resKicker').textContent=G.won?'وصلت الجنة':'خلصت الجولة';
+ if($('resKicker'))$('resKicker').textContent='خلصت الجولة';
  $('resBest').innerHTML='أفضل جولة: <b class="num">'+numOrDash(store.best)+'</b>';
  $('resStreak').textContent=numOrDash(G.jumps);
  $('resDodge').textContent=numOrDash(Math.round(char.y/16));
