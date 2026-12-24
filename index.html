@@ -761,7 +761,7 @@ function beep(f,d,type,vol){
  }catch(e){}
 }
 /* ---------- jump voice ---------- */
-var VOX={buf:null,end:0,ok:false,plays:0,drops:0};
+var VOX={buf:null,end:0,ok:false,plays:0,drops:0,cur:null,og:null,tm:0,lastFrame:-1};
 function voxLoad(){
  try{
   if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();}
@@ -781,13 +781,25 @@ function voxPlay(){
  if(store.muted)return false;
  if(!VOX.ok||!AC)return false;
  if(AC.state==='suspended')AC.resume();
- if(AC.currentTime<VOX.end-0.02){VOX.drops++;return false;}
+ var t=AC.currentTime;
+ if(VOX.lastFrame===tSec)return false;
+ VOX.lastFrame=tSec;
  try{
-  var s=AC.createBufferSource();s.buffer=VOX.buf;
-  var g=AC.createGain();g.gain.value=0.95;s.connect(g);g.connect(AC.destination);
-  s.start();VOX.end=AC.currentTime+VOX.buf.duration;VOX.plays++;
+  if(VOX.cur){
+   var oc=VOX.cur,og=VOX.og;
+   try{og.gain.cancelScheduledValues(t);og.gain.setValueAtTime(og.gain.value,t);
+       og.gain.linearRampToValueAtTime(0.0001,t+0.008);oc.stop(t+0.012);}catch(e){}
+   VOX.cur=null;VOX.og=null;
+  }
+  var g=AC.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.linearRampToValueAtTime(0.95,t+0.006);
+  g.connect(AC.destination);
+  var s=AC.createBufferSource();s.buffer=VOX.buf;s.connect(g);s.start(t);
+  VOX.cur=s;VOX.og=g;VOX.plays++;VOX.end=t+VOX.buf.duration;
   voxDuck();
-  setTimeout(voxUnduck,Math.max(200,VOX.buf.duration*1000-60));
+  clearTimeout(VOX.tm);
+  VOX.tm=setTimeout(voxUnduck,Math.max(200,VOX.buf.duration*1000-60));
   return true;
  }catch(e){return false;}
 }
@@ -1077,6 +1089,24 @@ document.addEventListener('keydown',function(e){
  if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if($('play').classList.contains('on'))doJump();}
 });
 document.addEventListener('dblclick',function(e){e.preventDefault();},{passive:false});
+
+/* iOS suspends audio when the app goes to the background: re-arm on return, and unlock on the
+   very next touch (capture phase) so the jump that follows is audible. */
+function audioUnlock(){
+ try{
+  if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();}
+  if(AC.state!=='running'&&AC.resume)AC.resume();
+  if(!AMB)ambInit();
+  if(AMB_G.master&&AMB)AMB_G.master.gain.setTargetAtTime(store.muted?0:0.55,AMB.currentTime,0.06);
+  if(!VOX.ok)voxLoad();
+ }catch(e){}
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)audioUnlock();});
+window.addEventListener('pageshow',audioUnlock);
+window.addEventListener('focus',audioUnlock);
+document.addEventListener('touchstart',audioUnlock,true);
+document.addEventListener('pointerdown',audioUnlock,true);
+document.addEventListener('mousedown',audioUnlock,true);
 /* buttons */
 $('startBtn').addEventListener('click',function(){beep(660,0.05,'sine',0.05);startRun();});
 function toggleMute(){ambInit();setMuted(!store.muted);syncMute2();if(!store.muted)beep(700,0.05,'sine',0.05);}
