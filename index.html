@@ -515,7 +515,8 @@ function drawPlate(i,a){
  ctx.restore();
 }
 function drawBg(){
- var P=pal(),w=Math.max(0,Math.min(2,G.world||0)),i=Math.floor(w),f=w-i;
+ var P=pal(),w=Math.max(0,Math.min(2,G.world||0)),i=Math.floor(w),fr=w-i;
+ var f=(i<2&&fr>0.82)?Math.min(1,(fr-0.82)/0.18):0;
  if(IMGBG.fire&&IMGBG.fire.naturalWidth){
   skyFill(P);
   drawPlate(i,1);
